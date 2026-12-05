@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ahnen Insel</title>
+<meta name="description" content="Ahnen Insel: ein gemütliches Idle-Aufbauspiel auf einer Sechseck-Insel. Jetzt im geschlossenen Test auf Google Play.">
+<meta property="og:title" content="Ahnen Insel">
+<meta property="og:description" content="Baue dein Dorf auf der Sechseck-Insel der Ahnen.">
+<meta property="og:image" content="img/feature.webp">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, einladend, wie ein Reiseprospekt für eine Insel, kurze Sätze
+   IDEA: eine illustrierte Seekarte, die von der Küste (Hero) über die Insel bis zum Hafen (Footer) führt
+   PICTURE: das Startbild des Spiels randlos als Hero, danach echte Spielbilder im Handyrahmen
+   COLOUR and TYPE: Meerestürkis als Grund, Holzbraun als Stütze, Altargold als Akzent; Fredoka + Nunito
+   LAYOUT: Hero vollflächig, dann Bänder: Spielprinzip, Bilder-Karussell, Merkmale, Tester werden, Fussleiste */
+:root{color-scheme:light dark;
+ --sea:light-dark(#0e6f86,#0a3a4a);--deep:light-dark(#0a4a5c,#06232d);
+ --sand:light-dark(#fbf3e2,#141c20);--card:light-dark(#fffaf0,#1c272c);
+ --ink:light-dark(#2a1d12,#f3ead8);--soft:light-dark(#6b5643,#b9ab95);
+ --wood:#6e4322;--gold:#f6c33b;--goldd:#c98a12;--leaf:#4fa83a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--sand);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(30px,4.4vw,46px)}h3{font-size:21px}
+a{color:inherit}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{font-size:19px;color:var(--soft);max-width:62ch;margin:0 0 1.6em}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 26px;border-radius:999px;font:700 18px Fredoka,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.gold{background:linear-gradient(#ffd85c,var(--gold));color:#3a2208;box-shadow:0 4px 0 var(--goldd),0 10px 24px #0004}
+.btn.ghost{background:#fff2;color:#fff;box-shadow:inset 0 0 0 2px #fff9}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* Kopf */
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--deep) 92%,transparent);backdrop-filter:blur(8px);color:#fff}
+nav .logo{display:flex;align-items:center;gap:10px;font:700 21px Fredoka,sans-serif;text-decoration:none}
+nav .logo img{width:36px;height:36px;border-radius:9px}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap;font-weight:700}
+nav .links a{text-decoration:none;opacity:.9}nav .links a:hover{opacity:1;text-decoration:underline}
+/* Hero */
+.hero{position:relative;min-height:min(92vh,860px);display:grid;align-items:end;color:#fff;
+ background:url(img/hero.webp) center 38%/cover no-repeat,#0e6f86;isolation:isolate}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0000 30%,#06232dcc 78%,var(--deep))}
+.hero .wrap{width:100%;padding:0 max(5vw,16px) clamp(40px,7vw,80px)}
+.hero h1{font-size:clamp(56px,11vw,128px);color:var(--gold);-webkit-text-stroke:2px #3a2208;paint-order:stroke fill;text-shadow:0 6px 0 #3a2208,0 14px 30px #0008;margin-bottom:.15em}
+.hero p{font-size:clamp(19px,2.3vw,25px);max-width:30ch;margin:0 0 26px;text-shadow:0 2px 10px #000a}
+.hero .row{display:flex;gap:14px;flex-wrap:wrap}
+.badge{display:inline-block;margin-bottom:16px;padding:6px 14px;border-radius:999px;background:var(--leaf);font-weight:700;font-size:15px}
+/* Spielprinzip */
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:s}
+.step{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 2px 0 #0001,0 12px 30px #3a220814;position:relative}
+.step .ic{display:flex;gap:2px;height:54px;margin-bottom:10px}
+.step .ic img{height:54px;width:auto}
+.step p{margin:0;color:var(--soft)}
+/* Karussell */
+.shots{background:linear-gradient(var(--sea),var(--deep));color:#fff}
+.shots .lead{color:#d8eef2}
+.car{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 26px;scrollbar-width:thin}
+.car figure{flex:0 0 clamp(220px,26vw,280px);margin:0;scroll-snap-align:center}
+.phone{border-radius:30px;padding:9px;background:#1b130c;box-shadow:0 0 0 2px #5a3a1f,0 18px 40px #0007}
+.phone img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:22px;background:#0a3a4a}
+.car figcaption{margin-top:12px;font-weight:700;text-align:center}
+.car figcaption span{display:block;font-weight:400;font-size:15px;color:#cfe6ea}
+.carnav{display:flex;gap:12px;justify-content:flex-end}
+.carnav button{width:48px;height:48px;border-radius:50%;border:0;background:#fff2;color:#fff;font:700 22px Fredoka,sans-serif;cursor:pointer}
+.carnav button:hover,.carnav button:focus-visible{background:var(--gold);color:#3a2208;outline:none}
+/* Merkmale */
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.f{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:start;padding:20px;border-radius:20px;background:var(--card)}
+.f img{width:60px;height:60px;object-fit:contain}
+.f p{margin:0;color:var(--soft);font-size:16px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.facts span{padding:8px 16px;border-radius:999px;background:color-mix(in srgb,var(--sea) 14%,var(--card));font-weight:700;font-size:15px;white-space:nowrap}
+/* Tester */
+.test{background:var(--wood) url(img/feature.webp) right center/auto 100% no-repeat;color:#fff;position:relative;isolation:isolate}
+.test::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#3a2208 45%,#3a220899 70%,#3a220833)}
+.test .lead{color:#f1e1c8}
+.how{display:grid;gap:14px;max-width:620px;margin:0 0 24px;padding:0;list-style:none;counter-reset:n}
+.how li{counter-increment:n;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;background:#0004;padding:14px 16px;border-radius:18px}
+.how li::before{content:counter(n);display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--gold);color:#3a2208;font:700 22px Fredoka,sans-serif}
+.how a{font-weight:700;color:var(--gold);overflow-wrap:anywhere}
+.small{font-size:15px;opacity:.85}
+/* Fuss */
+footer{background:var(--deep);color:#d8eef2;padding:40px max(5vw,16px)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px 48px;justify-content:space-between}
+footer a{color:#fff;font-weight:700}
+footer p{margin:.2em 0}
+@media(max-width:900px){.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.feat{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.loop{grid-template-columns:minmax(0,1fr)}nav .links{display:none}.hero{background-position:center 30%}
+ .test{background-image:none}.test::before{background:#3a2208}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav>
+ <a class="logo" href="#top"><img src="img/icon.png" alt="">Ahnen Insel</a>
+ <div class="links"><a href="#spiel">Spiel</a><a href="#bilder">Bilder</a><a href="#tester">Tester werden</a><a href="https://sedezim.github.io/AhnenInsel/index.html">Datenschutz</a></div>
+</nav>
+
+<header class="hero" id="top">
+ <div class="wrap">
+  <span class="badge">Jetzt im geschlossenen Test auf Google Play</span>
+  <h1>Ahnen Insel</h1>
+  <p>Baue dein Dorf auf der Sechseck-Insel der Ahnen. Gemütlich, ohne Stress, auch offline.</p>
+  <div class="row">
+   <a class="btn gold" href="#tester">Kostenlos testen</a>
+   <a class="btn ghost" href="#bilder">Bilder ansehen</a>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="spiel">
+ <div class="wrap">
+  <h2>Eine Insel, die atmet</h2>
+  <p class="lead">Ahnen Insel ist ein entspanntes Idle-Aufbauspiel. Deine Siedler bauen Felder ab, Felder werden leer und verschwinden, und am Altar der Ahnen wächst die Insel Karte für Karte nach.</p>
+  <div class="loop">
+   <div class="step"><div class="ic"><img src="img/res_wood.png" alt=""><img src="img/res_grain.png" alt=""></div><h3>Felder wählen</h3><p>Du bestimmst, wo deine Siedler arbeiten: Holz, Lehm, Wolle, Getreide, Erz oder Stein.</p></div>
+   <div class="step"><div class="ic"><img src="img/res_clay.png" alt=""><img src="img/res_ore.png" alt=""></div><h3>Ernten</h3><p>Siedler laufen hin, bauen ab und tragen heim. Im Klick-Modus hilfst du selbst mit.</p></div>
+   <div class="step"><div class="ic"><img src="img/res_crystals.png" alt=""></div><h3>Karten am Altar</h3><p>Wähle eine von drei Länderkarten, von gewöhnlich bis legendär, und setze sie an den Inselrand.</p></div>
+   <div class="step"><div class="ic"><img src="img/res_stone.png" alt=""><img src="img/res_wool.png" alt=""></div><h3>Aufbrechen</h3><p>Nach etwa anderthalb Stunden segelst du zu einer neuen Insel und nimmst dauerhafte Boni mit.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band shots" id="bilder">
+ <div class="wrap">
+  <h2>So sieht es aus</h2>
+  <p class="lead">Echte Bilder aus dem Spiel, Version 0.14 auf Android.</p>
+  <div class="car" id="car">
+   <figure><div class="phone"><img src="img/01_start.webp" alt="Startbildschirm mit Weltenbaum" loading="lazy"></div><figcaption>Dein Dorf<span>Startbildschirm mit Weltenbaum</span></figcaption></figure>
+   <figure><div class="phone"><img src="img/02_insel_altar.webp" alt="Insel und Altar mit drei Karten" loading="lazy"></div><figcaption>Altar<span>Drei Karten zur Wahl</span></figcaption></figure>
+   <figure><div class="phone"><img src="img/03_ausbau.webp" alt="Ausbau-Liste" loading="lazy"></div><figcaption>Ausbau<span>Abbautempo, Lager, Tragkörbe</span></figcaption></figure>
+   <figure><div class="phone"><img src="img/04_siedler.webp" alt="Siedler und gewählte Felder" loading="lazy"></div><figcaption>Siedler<span>Felder gezielt wählen</span></figcaption></figure>
+   <figure><div class="phone"><img src="img/05_ahnenstaette.webp" alt="Ahnenstätte mit Questreihe" loading="lazy"></div><figcaption>Ahnenstätte<span>Ausgrabung, Forschung, Weltenbaum</span></figcaption></figure>
+   <figure><div class="phone"><img src="img/06_tagesauftraege.webp" alt="Tagesaufträge und Login-Truhe" loading="lazy"></div><figcaption>Tagesaufträge<span>Jeden Tag neue Ziele</span></figcaption></figure>
+   <figure><div class="phone"><img src="img/07_skills.webp" alt="Fähigkeiten-Baum" loading="lazy"></div><figcaption>Fähigkeiten<span>Siedler, Wirtschaft und mehr</span></figcaption></figure>
+  </div>
+  <div class="carnav"><button id="prev" aria-label="Vorheriges Bild">‹</button><button id="next" aria-label="Nächstes Bild">›</button></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Was dich erwartet</h2>
+  <p class="lead">Viel zu entdecken, ohne dass du ständig dranbleiben musst.</p>
+  <div class="feat">
+   <div class="f"><img src="img/res_crystals.png" alt=""><div><h3>Seltene Karten</h3><p>Gewöhnlich, selten, episch, legendär: jede Karte gibt Boni und füllt deinen Kartenbaum.</p></div></div>
+   <div class="f"><img src="img/res_wood.png" alt=""><div><h3>Endliche Felder</h3><p>Jedes Feld hat einen Vorrat. Ist er leer, schafft es Platz für Neues.</p></div></div>
+   <div class="f"><img src="img/res_ore.png" alt=""><div><h3>Ahnenstätte</h3><p>Grabe die alte Stätte aus, forsche und pflege den Weltenbaum Tag für Tag.</p></div></div>
+   <div class="f"><img src="img/res_grain.png" alt=""><div><h3>Tagesaufträge</h3><p>Login-Truhe, tägliche Aufträge und Wochenziele mit Kristallen als Belohnung.</p></div></div>
+   <div class="f"><img src="img/res_stone.png" alt=""><div><h3>Offline weiter</h3><p>Deine Siedler arbeiten weiter, wenn das Handy in der Tasche ist, im Zug oder im Flugzeug.</p></div></div>
+   <div class="f"><img src="img/res_wool.png" alt=""><div><h3>Erfolge und Themen</h3><p>Medaillen, Statuen und Insel-Themen wie Winter, Steampunk und Solarpunk.</p></div></div>
+  </div>
+  <div class="facts"><span>Kostenlos</span><span>Keine Werbung</span><span>Keine Daten gesammelt</span><span>Deutsch und Englisch</span><span>Android</span><span>Mit Godot gebaut</span></div>
+ </div>
+</section>
+
+<section class="band test" id="tester">
+ <div class="wrap">
+  <h2>Werde Tester</h2>
+  <p class="lead">Ahnen Insel ist im geschlossenen Test auf Google Play. Damit das Spiel in den Store kommt, braucht es Tester, die es 14 Tage lang installiert lassen. Beide Schritte sind nötig.</p>
+  <ol class="how">
+   <li><div>Tritt der Google-Gruppe bei:<br><a href="https://groups.google.com/g/ahnen-insel-tester">groups.google.com/g/ahnen-insel-tester</a></div></li>
+   <li><div>Melde dich zum Test an und installiere das Spiel:<br><a href="https://play.google.com/apps/testing/ch.raphael.ahneninsel">play.google.com/apps/testing/ch.raphael.ahneninsel</a></div></li>
+  </ol>
+  <a class="btn gold" href="https://groups.google.com/g/ahnen-insel-tester">Jetzt mitmachen</a>
+  <p class="small">Rückmeldungen zu Fehlern und Balance sind sehr willkommen.</p>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <div><p><strong>Ahnen Insel</strong> von Sedezim</p><p>Vilters, Schweiz</p></div>
+  <div><p>Kontakt: raphael.baertsch@outlook.com</p><p><a href="https://sedezim.github.io/AhnenInsel/index.html">Datenschutzerklärung</a></p></div>
+  <div><p>Spiel mit optionalen Käufen im Spiel (Themen, Kristalle).</p><p>Google Play ist eine Marke von Google LLC.</p></div>
+ </div>
+</footer>
+
+<script>
+{
+ const car=document.getElementById('car');
+ const step=d=>{const f=car.querySelector('figure');const w=f?f.getBoundingClientRect().width+22:300;car.scrollBy({left:d*w,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+ document.getElementById('prev').addEventListener('click',()=>step(-1));
+ document.getElementById('next').addEventListener('click',()=>step(1));
+ car.tabIndex=0;
+ car.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
+}
+</script>
+</body>
+</html>
